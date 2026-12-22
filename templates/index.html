@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formlift · Form template studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}">
+  <script type="module" src="{{ url_for('static', filename='studio.js') }}"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span> Formlift</div>
+      <div class="engine"><span id="active-model">{{ model }}</span></div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Form template studio</h1>
+      <p>Turn a filled form into a reusable HTML template with a matching JSON schema.</p>
+    </div>
+    <div class="workspace">
+      <aside class="controls" aria-label="Transcription controls">
+        <section class="card source">
+          <form id="upload-form" data-key-configured="{{ 'true' if key_configured else 'false' }}">
+            <h2>Source document</h2>
+            <input id="source-file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" hidden>
+            <button type="button" class="drop" id="drop">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <strong id="file-name">Choose a form</strong>
+              <span id="file-detail">PDF, Word, JPEG, PNG, or WebP · up to 64 MB</span>
+            </button>
+            <label for="model">Gemini model</label>
+            <select id="model" name="model">
+              {% for model_id, model_label in models %}
+              <option value="{{ model_id }}" {% if model_id == model %}selected{% endif %}>{{ model_label }}</option>
+              {% endfor %}
+              {% if model not in models|map(attribute=0)|list %}<option value="{{ model }}" selected>{{ model }}</option>{% endif %}
+            </select>
+            <button type="submit" id="start" class="primary" disabled>Generate template <span aria-hidden="true">→</span></button>
+            {% if not key_configured %}<p class="privacy error">{{ key_setup_message }}</p>{% endif %}
+            <p class="privacy">Each source page is sent to Gemini for transcription.</p>
+          </form>
+          <div id="status" role="status" aria-live="polite"></div>
+        </section>
+        <section class="card pages" id="pages" hidden>
+          <div class="section-title"><h2>Pages</h2><span id="page-total"></span></div>
+          <ol id="page-list"></ol>
+        </section>
+        <section class="card export" id="export" hidden>
+          <h2>Export</h2>
+          <button type="button" id="download-html" class="primary">HTML template <span aria-hidden="true">↓</span></button>
+          <div class="export-row">
+            <button type="button" id="download-pdf">Download PDF <span aria-hidden="true">↓</span></button>
+            <button type="button" id="download-schema">JSON schema <span aria-hidden="true">↓</span></button>
+            <button type="button" id="download-values">JSON values <span aria-hidden="true">↓</span></button>
+          </div>
+          <p id="pdf-status" class="error" role="status" hidden></p>
+          <button type="button" id="import-values" class="text-button">Import JSON values <span aria-hidden="true">↑</span></button>
+          <input id="value-file" type="file" accept=".json,application/json" hidden>
+          <p id="import-status" aria-live="polite" hidden></p>
+        </section>
+      </aside>
+      <section class="card stage" aria-label="Template workspace">
+        <header class="stage-head">
+          <h2>Template preview</h2>
+          <span id="preview-page" hidden></span>
+        </header>
+        <div id="stage-body">
+          <div id="empty" class="empty">
+            <div class="paper-stack" aria-hidden="true">
+              <div class="paper-back"></div>
+              <div class="paper-front">
+                <i></i><b></b><b></b><span></span><span></span><span></span>
+              </div>
+            </div>
+            <strong id="empty-title">Your template will appear here</strong>
+            <p id="empty-detail">Upload a form to create a blank, editable version.</p>
+          </div>
+          <iframe id="preview" title="Editable template preview" sandbox="allow-scripts" hidden></iframe>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

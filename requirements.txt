@@ -1,0 +1,8 @@
+Flask>=3.1,<4
+PyMuPDF>=1.26,<2
+Pillow>=11,<13
+nh3>=0.3,<0.4
+beautifulsoup4>=4.13,<5
+requests>=2.32,<3
+python-dotenv>=1.1,<2
+playwright>=1.56,<2
